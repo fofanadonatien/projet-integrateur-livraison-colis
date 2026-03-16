@@ -1,6 +1,6 @@
 package fr.uga.miage.l3.endpoints;
 
-import fr.uga.miage.l3.endpoints.request.ElementRequest;
+import fr.uga.miage.l3.request.ElementRequest;
 import fr.uga.miage.l3.errors.ErrorDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-@RequestMapping("api/element")
+@RequestMapping("/api/element")
 public interface ElementEndpoints {
 
     @Operation(description = "récupération d'un élement")
