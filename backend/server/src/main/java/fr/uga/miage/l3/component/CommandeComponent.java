@@ -13,6 +13,8 @@ import fr.uga.miage.l3.request.CommandeCreationRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 @Component
 @RequiredArgsConstructor
 public class CommandeComponent {
@@ -39,5 +41,11 @@ public class CommandeComponent {
         CommandeEntity saved = commandeRepository.save(entity);
         return commandeMapper.toCommande(saved);
     }
+
+    public Set<Commande> getAllCommandes(){
+        return commandeMapper.toCommandes(commandeRepository.findAll());
+    }
+
+
 
 }

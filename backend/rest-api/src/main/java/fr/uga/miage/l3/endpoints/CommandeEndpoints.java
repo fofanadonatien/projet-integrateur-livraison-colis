@@ -9,6 +9,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
+
 @Tag(name = "Commande", description = "Gestion des commandes")
 @RequestMapping("/api/commandes")
 public interface CommandeEndpoints {
@@ -27,6 +29,14 @@ public interface CommandeEndpoints {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     CommandeResponse createCommande(@RequestBody CommandeCreationRequest request);
+
+    @Operation(description = "Récupérer toutes les commandes")
+    @ApiResponse(responseCode = "200", description = "Liste des commandes récupérées")
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    Set<CommandeResponse> getAllCommandes();
+
+
 
 
 

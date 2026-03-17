@@ -9,6 +9,8 @@ import fr.uga.miage.l3.services.CommandeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Set;
+
 @RestController
 @RequiredArgsConstructor
 public class CommandeController implements CommandeEndpoints {
@@ -24,6 +26,11 @@ public class CommandeController implements CommandeEndpoints {
     @Override
     public CommandeResponse createCommande(CommandeCreationRequest request){
         return commandeMapper.toResponse(commandeService.createCommande(request));
+    }
+
+    @Override
+    public Set<CommandeResponse> getAllCommandes() {
+        return commandeMapper.toResponses(commandeService.getAllCommandes());
     }
 
 

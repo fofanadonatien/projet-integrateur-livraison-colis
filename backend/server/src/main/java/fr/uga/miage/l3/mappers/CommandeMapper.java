@@ -7,6 +7,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
+import java.util.List;
 import java.util.Set;
 
 @Mapper(componentModel = "spring", uses = {ClientMapper.class}, unmappedTargetPolicy = ReportingPolicy.IGNORE)
@@ -14,7 +15,7 @@ public interface CommandeMapper {
 
     @Mapping(target = "client", source = "clientEntity")
     Commande toCommande(CommandeEntity commandeEntity);
-    Set<Commande> toCommandes(Set<CommandeEntity> commandeEntity);
+    Set<Commande> toCommandes(List<CommandeEntity> commandeEntity);
 
     CommandeResponse toResponse(Commande commande);
 

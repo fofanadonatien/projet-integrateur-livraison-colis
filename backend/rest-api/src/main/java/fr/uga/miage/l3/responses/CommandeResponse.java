@@ -16,4 +16,6 @@ public class CommandeResponse {
     private Double montant;
 
     private EtatCommande etatCommande;
+
+    private ClientResponse client;
 }

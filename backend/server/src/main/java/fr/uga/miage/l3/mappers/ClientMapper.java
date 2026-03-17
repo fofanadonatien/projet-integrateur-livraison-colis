@@ -11,6 +11,8 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", uses = {AdresseMapper.class}, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ClientMapper {
+
+    @Mapping(target = "adresse", source = "adresseEntity")
     Client toClient(ClientEntity entity);
 
     @Mapping(target = "id", ignore = true)

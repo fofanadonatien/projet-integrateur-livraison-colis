@@ -12,6 +12,8 @@ import fr.uga.miage.l3.request.CommandeCreationRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class CommandeService {
@@ -47,5 +49,9 @@ public class CommandeService {
         } catch (ClientEntityNotFoundException e) {
             throw new ClientEntityNotFoundRestException(e.getMessage());
         }
+    }
+
+    public Set<Commande> getAllCommandes() {
+        return commandeComponent.getAllCommandes();
     }
 }
