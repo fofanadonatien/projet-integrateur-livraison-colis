@@ -1,7 +1,10 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Adresse } from '../data/adresse';
 import { Carto } from './carto';
 import { LatLngTuple } from 'leaflet';
+import { CommandeResponse } from '../data/commande';
 
 export interface AlgoResult {
   algoName: string; distanceKm: number; durationH: number; nbVehicules: number; nbPoints: number;
@@ -10,6 +13,7 @@ export interface AlgoResult {
 @Injectable({ providedIn: 'root' })
 export class PlanificationService {
   private carto = inject(Carto);
+  private _httpClient = inject(HttpClient);
 
   public adresses = signal<readonly Adresse[]>([]);
   public currentRoutes = signal<ReadonlyArray<ReadonlyArray<LatLngTuple>>>([]);
@@ -18,45 +22,66 @@ export class PlanificationService {
   public uiMessage = signal<{text: string, type: 'error'|'info'|'success'} | null>(null);
 
   // ---------------------------------------------------------
-  // 1. GÉNÉRATION 100% DYNAMIQUE (Zone Restreinte Urbaine)
+  // 1. TÉLÉCHARGEMENT DEPUIS LA BDD ET SÉLECTION ALÉATOIRE
   // ---------------------------------------------------------
-  public async genererAdresses(nbPoints: number) {
-    console.log(`\n --- DÉBUT DE LA GÉNÉRATION DE ${nbPoints} POINTS ---`);
-    this.currentRoutes.set([]);      // Efface les traits sur la carte
-    this.resultStandard.set(null);   // Efface le tableau de score Grid
-    this.resultGreedy.set(null);     // Efface le tableau de score Greedy
+  public async chargerAdressesDepuisBDD(nbPointsDemandes: number) {
+    console.log(`\n --- TÉLÉCHARGEMENT DES COMMANDES DEPUIS LE BACKEND ---`);
+    this.currentRoutes.set([]);
+    this.resultStandard.set(null);
+    this.resultGreedy.set(null);
     this.adresses.set([]);
-    this.uiMessage.set({ text: "Génération en cours...", type: 'info' });
+    this.uiMessage.set({ text: "Récupération des commandes en cours...", type: 'info' });
 
-    const minLat = 45.12; 
-    const maxLat = 45.26; // <-- Étendu vers le Nord
-    const minLng = 5.63;  // <-- Ajusté vers l'Ouest
-    const maxLng = 5.84;  // <-- Étendu vers l'Est (Montbonnot)
-    
-    // Nouvelle zone : hyper-centre de Grenoble
-    const points = Array.from({ length: nbPoints }, () => ({
-      lat: Math.random() * (maxLat - minLat) + minLat, 
-      lng: Math.random() * (maxLng - minLng) + minLng
-    }));
-    
     try {
-      console.log(`📡 Appel à l'API pour trouver les adresses réelles...`);
-      const adressesGenerees = await this.carto.getAdressesFromCoordinates(points);
-      this.adresses.set(adressesGenerees); 
-      
-      console.log(` Succès : ${adressesGenerees.length} adresses trouvées.`);
-      console.log(` Le dépôt (dernier point) sera :`, adressesGenerees[adressesGenerees.length - 1]);
-      
-      this.uiMessage.set({ text: `${adressesGenerees.length} points générés.`, type: 'success' });
+      // 1. Appel HTTP via le Proxy (URL relative)
+      const req$ = this._httpClient.get<CommandeResponse[]>('/api/commandes');
+      const commandes = await firstValueFrom(req$);
+
+      // 2. Extraction des adresses uniques (pour éviter les doublons GPS)
+      const adressesUniques: Adresse[] = [];
+      const adressesDejaVues = new Set<number>();
+
+      for (const cmd of commandes) {
+        if (cmd.client?.adresse) {
+          const adrBDD = cmd.client.adresse;
+
+          if (!adressesDejaVues.has(adrBDD.id)) {
+            adressesDejaVues.add(adrBDD.id);
+            adressesUniques.push({
+              lat: adrBDD.latitude,
+              lng: adrBDD.longitude,
+              name: adrBDD.rue,
+              city: adrBDD.ville,
+              postCode: ''
+            });
+          }
+        }
+      }
+
+      // 3. Sélection "Au Hasard" du nombre de points demandés (ex: 50)
+      // On mélange le tableau de manière aléatoire
+      const adressesMelangees = [...adressesUniques].sort(() => Math.random() - 0.5);
+
+      // On garde uniquement les N premiers éléments du tableau mélangé
+      const adressesAffichees = adressesMelangees.slice(0, nbPointsDemandes);
+
+      // 4. Mise à jour du Signal pour affichage sur la carte
+      this.adresses.set(adressesAffichees);
+
+      console.log(` Succès : ${commandes.length} commandes récupérées.`);
+      console.log(` Sélection : ${adressesAffichees.length} adresses aléatoires affichées.`);
+
+      this.uiMessage.set({ text: `${adressesAffichees.length} adresses chargées aléatoirement !`, type: 'success' });
       setTimeout(() => this.uiMessage.set(null), 3000);
+
     } catch (e) {
-      console.error(` Erreur lors de la génération :`, e);
-      this.uiMessage.set({ text: "Erreur de génération", type: 'error' });
+      console.error(` Erreur de connexion au Backend Spring Boot :`, e);
+      this.uiMessage.set({ text: "Erreur de connexion (Le backend est-il lancé ?)", type: 'error' });
     }
   }
 
   // ---------------------------------------------------------
-  // 2. ALGO GRID STRICT (Sweep Algorithm)
+  // 2. ALGO GRID STRICT
   // ---------------------------------------------------------
   public async runGridStrategy(nbVehicules: number, maxTime: number) {
     const toutesLesAdresses = this.adresses();
@@ -64,17 +89,17 @@ export class PlanificationService {
 
     // --- NETTOYAGE DES ANCIENS TRACÉS ---
     this.currentRoutes.set([]);       // Efface les traits sur la carte
-    
+
     // -----
-    
+
     console.log(`\n --- DÉBUT ALGORITHME GRID STRICT (SWEEP) ---`);
     console.log(` Points totaux : ${toutesLesAdresses.length} |  Véhicules FORCÉS : ${nbVehicules}`);
     this.uiMessage.set({ text: "Calcul Grid Strict en cours...", type: 'info' });
-    
+
     const depot = toutesLesAdresses[toutesLesAdresses.length - 1];
     const clients = [...toutesLesAdresses.slice(0, -1)];
 
-    
+
     clients.sort((a, b) => {
       const angleA = Math.atan2(a.lat - depot.lat, a.lng - depot.lng);
       const angleB = Math.atan2(b.lat - depot.lat, b.lng - depot.lng);
@@ -87,7 +112,7 @@ export class PlanificationService {
 
     for (let v = 0; v < nbVehicules; v++) {
       const clientsDuVehicule = clients.slice(v * nbClientsParVehicule, (v + 1) * nbClientsParVehicule);
-      if (clientsDuVehicule.length === 0) continue; 
+      if (clientsDuVehicule.length === 0) continue;
 
       console.log(` Véhicule ${v + 1} : Attribution de ${clientsDuVehicule.length} clients.`);
 
@@ -106,14 +131,14 @@ export class PlanificationService {
           const opt = await this.carto.optimize({
             nbVehicules: 1, maxTimePerVehicule: maxTime, adresses: paquets[p], parking: parkingDepart
           });
-          
+
           console.log(`    Optimisation réussie pour le paquet ${p+1}.`);
           const route = opt.routes[0];
-          
-          
-          totalDist += route.cost / 1000; 
+
+
+          totalDist += route.cost / 1000;
           totalTime += route.duration / 3600;
-          
+
           routeCoords.push(...route.steps.map(s => s.location as [number, number]));
           const lastStep = route.steps[route.steps.length - 1].location;
           parkingDepart = { lng: lastStep[0], lat: lastStep[1] } as Adresse;
@@ -121,7 +146,7 @@ export class PlanificationService {
           console.error(` Erreur ORS sur le paquet ${p+1} du véhicule ${v+1}`, e);
         }
       }
-      
+
       routeCoords.push([depot.lng, depot.lat]);
 
       console.log(`    Dessin de la route GPS pour le véhicule ${v + 1}...`);
@@ -154,17 +179,17 @@ export class PlanificationService {
     if (toutesLesAdresses.length < 2) return;
     // --- NETTOYAGE DES ANCIENS TRACÉS ---
     this.currentRoutes.set([]);       // Efface les traits sur la carte
-    
-    
+
+
 
     console.log(`\n --- DÉBUT ALGORITHME GREEDY STRICT (SWEEP) ---`);
-    console.log(`📦 Points totaux : ${toutesLesAdresses.length} | 🚚 Véhicules FORCÉS : ${nbVehicules}`);
+    console.log(` Points totaux : ${toutesLesAdresses.length} |  Véhicules FORCÉS : ${nbVehicules}`);
     this.uiMessage.set({ text: "Calcul Greedy Strict en cours...", type: 'info' });
 
     const depot = toutesLesAdresses[toutesLesAdresses.length - 1];
     const clients = [...toutesLesAdresses.slice(0, -1)];
-    
-    
+
+
     clients.sort((a, b) => {
       const angleA = Math.atan2(a.lat - depot.lat, a.lng - depot.lng);
       const angleB = Math.atan2(b.lat - depot.lat, b.lng - depot.lng);
@@ -191,8 +216,8 @@ export class PlanificationService {
 
       for (let p = 0; p < paquets.length; p++) {
         const paquet = paquets[p];
-        const pointsAPI = [pointActuel, ...paquet]; 
-        
+        const pointsAPI = [pointActuel, ...paquet];
+
         try {
           console.log(`    Téléchargement de la Matrice ORS pour le paquet ${p+1}/${paquets.length}...`);
           await new Promise(r => setTimeout(r, 1000));
@@ -204,24 +229,24 @@ export class PlanificationService {
 
           while(unassigned.size > 0) {
             let bestNext = -1; let minTime = Infinity;
-            
+
             for(const job of unassigned) {
-              const time = matrix.times[currentLocIdx][job]; 
-              if(time < minTime) { 
-                minTime = time; 
-                bestNext = job; 
+              const time = matrix.times[currentLocIdx][job];
+              if(time < minTime) {
+                minTime = time;
+                bestNext = job;
               }
             }
-            
+
             if(bestNext !== -1) {
               const addr = pointsAPI[bestNext];
               routeCoords.push([addr.lng, addr.lat]);
-              
-              
-              totalTime += minTime / 3600; 
-              
+
+
+              totalTime += minTime / 3600;
+
               const d = matrix.distances[currentLocIdx][bestNext];
-              totalDist += (d > 100) ? d / 1000 : d; 
+              totalDist += (d > 100) ? d / 1000 : d;
 
               unassigned.delete(bestNext);
               currentLocIdx = bestNext;
@@ -229,10 +254,10 @@ export class PlanificationService {
             }
           }
 
-          
+
           const dReturn = matrix.distances[currentLocIdx][0];
           totalDist += (dReturn > 100) ? dReturn / 1000 : dReturn;
-          
+
           const tReturn = matrix.times[currentLocIdx][0];
           totalTime += tReturn / 3600;
 

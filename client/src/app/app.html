@@ -1,6 +1,6 @@
 <div class="layout-container">
-  
-  <app-planification-control 
+
+  <app-planification-control
      [resultStandard]="planif.resultStandard()"
      [resultGreedy]="planif.resultGreedy()"
      (generateEvent)="handleGenerate($event)"
@@ -10,12 +10,12 @@
 
   <main class="main-content">
     @if (planif.uiMessage(); as msg) {
-       <div class="toast-message" [ngClass]="msg.type">{{ msg.text }}</div>
+       <div class="toast-message" [class]="msg.type">{{ msg.text }}</div>
     }
 
-    <div class="map-full" 
-         leaflet 
-         [leafletOptions]="options" 
+    <div class="map-full"
+         leaflet
+         [leafletOptions]="options"
          [leafletLayers]="layers()"
          (leafletMapReady)="onMapReady($event)">
     </div>

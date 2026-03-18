@@ -29,11 +29,11 @@ export class App {
       fillOpacity: 0.05,   // Très transparent pour ne pas cacher la carte
       dashArray: '5, 5'    // Bordure en pointillés (optionnel, pour faire joli)
     }));
-    
+
     const adressesActuelles = this.planif.adresses();
-    
+
     adressesActuelles.forEach((a, i) => {
-      
+
       const isDepot = i === adressesActuelles.length - 1;
       mapLayers.push(getCircleMarker([a.lat, a.lng], isDepot ? 'black' : 'blue'));
     });
@@ -47,18 +47,18 @@ export class App {
   });
 
   protected onMapReady(map: Map): void {
-    
+
     setTimeout(() => map.invalidateSize(), 200);
   }
 
-  
+
 
   protected async handleGenerate(nb: number) {
-    await this.planif.genererAdresses(nb);
+    await this.planif.chargerAdressesDepuisBDD(nb);
   }
 
   protected async handleGrid(event: {vehicles: number}) {
-    
+
     await this.planif.runGridStrategy(event.vehicles, 100000);
   }
 
