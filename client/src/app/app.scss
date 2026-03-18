@@ -1,0 +1,149 @@
+/* RESET & FONTS */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+.layout-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    background-color: #e9ecef;
+}
+
+/* --- SIDEBAR ÉLARGIE --- */
+.sidebar {
+    width: 450px; 
+    background: white;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #ddd;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+    z-index: 10;
+    overflow-y: auto;
+
+    .sidebar-header {
+        background: #343a40;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        h2 { font-size: 1.2rem; margin: 0; }
+    }
+
+    .panel {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+
+        h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+    }
+}
+
+/* FORMS & INPUTS */
+.form-group { display: flex; flex-direction: column; gap: 10px; }
+.input-row {
+    display: flex; justify-content: space-between; align-items: center;
+    label { font-size: 0.9rem; color: #444; }
+    input { width: 100px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; text-align: right; }
+}
+
+/* BOUTONS */
+.btn {
+    width: 100%; padding: 10px; border: none; border-radius: 4px; 
+    cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+    &:hover { opacity: 0.9; transform: translateY(-1px); }
+    &:active { transform: translateY(0); }
+}
+.btn-dark { background-color: #343a40; color: white; }
+.btn-blue { background-color: #007bff; color: white; margin-bottom: 8px; }
+.btn-purple { background-color: #6f42c1; color: white; }
+.btn-sm { font-size: 0.8rem; padding: 6px; }
+.btn-outline { background: transparent; border: 1px solid #6c757d; color: #6c757d; }
+
+/* --- RÉSULTATS COMPARATIFS --- */
+.results-container {
+    padding: 10px;
+    background-color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.results-panel {
+    background: white;
+    border-radius: 6px;
+    padding: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    
+    h3 { 
+        font-size: 0.9rem; 
+        margin-bottom: 10px; 
+        font-weight: bold;
+        text-align: center;
+    }
+    
+    .score-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 5px;
+    }
+    
+    .score-item {
+        background: rgba(0,0,0,0.03);
+        padding: 6px;
+        border-radius: 4px;
+        display: flex; flex-direction: column; align-items: center;
+        
+        .label { font-size: 0.7rem; color: #666; text-transform: uppercase; }
+        .value { font-size: 0.95rem; font-weight: bold; color: #333; }
+    }
+
+    // Thèmes de couleurs pour distinguer les algos
+    &.blue-theme {
+        border-left: 5px solid #007bff;
+        h3 { color: #007bff; }
+    }
+
+    &.purple-theme {
+        border-left: 5px solid #6f42c1;
+        h3 { color: #6f42c1; }
+    }
+}
+
+/* --- MAIN CONTENT (MAP) --- */
+.main-content {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    width: 100%;
+}
+
+.map-full {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* MESSAGE FLOTTANT (TOAST) */
+.toast-message {
+    position: absolute;
+    top: 20px; right: 20px;
+    padding: 12px 20px;
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    font-weight: 500;
+    animation: slideIn 0.3s ease;
+
+    &.info { border-left: 5px solid #17a2b8; }
+    &.success { border-left: 5px solid #28a745; }
+    &.error { border-left: 5px solid #dc3545; color: #dc3545; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
