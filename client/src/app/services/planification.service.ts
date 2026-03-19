@@ -25,12 +25,12 @@ export class PlanificationService {
     try {
       const request = {
         algorithme: algorithme,
-        heureDebut: "08:00:00", // Valeur par défaut pour l'exemple
-        heureFin: "17:00:00",   // Valeur par défaut pour l'exemple
+        heureDebut: "08:00:00",
+        heureFin: "17:00:00",
         distanceKm: distanceKm,
         tempsHeure: tempsHeure,
-        statut: "EN_COURS", // Selon ton enum StatutJournee
-        journeeId: 1, // ID en dur pour le test, à adapter selon ton besoin
+        statut: "EN_COURS",
+        journeeId: 1,
         livraisonIds: livraisonIds
       };
 
