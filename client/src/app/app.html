@@ -19,6 +19,12 @@
          [leafletLayers]="layers()"
          (leafletMapReady)="onMapReady($event)">
     </div>
+
+    <app-comparaison-table
+      [gridResult]="planif.resultStandard()"
+      [greedyResult]="planif.resultGreedy()">
+    </app-comparaison-table>
+
   </main>
 
 </div>

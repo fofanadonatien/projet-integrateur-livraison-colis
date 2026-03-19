@@ -1,0 +1,48 @@
+<div class="table-container">
+  <h3>Comparatif des Solutions</h3>
+  <table class="styled-table">
+    <thead>
+    <tr>
+      <th>Algorithme</th>
+      <th>Véhicules</th>
+      <th>Distance (Km)</th>
+      <th>Temps (h)</th>
+      <th>Colis</th>
+      <th>ID Base de données</th>
+    </tr>
+    </thead>
+    <tbody>
+
+      @if (gridResult(); as grid) {
+        <tr>
+          <td>{{ grid.algoName }}</td>
+          <td>{{ grid.nbVehicules }}</td>
+          <td>{{ grid.distanceKm | number:'1.2-2' }}</td>
+          <td>{{ grid.durationH | number:'1.2-2' }}</td>
+          <td>{{ grid.nbPoints }}</td>
+          <td>{{ grid.savedTourneesIds?.join(', ') || 'Non sauvegardé' }}</td>
+        </tr>
+      }
+
+      @if (greedyResult(); as greedy) {
+        <tr>
+          <td>{{ greedy.algoName }}</td>
+          <td>{{ greedy.nbVehicules }}</td>
+          <td>{{ greedy.distanceKm | number:'1.2-2' }}</td>
+          <td>{{ greedy.durationH | number:'1.2-2' }}</td>
+          <td>{{ greedy.nbPoints }}</td>
+          <td>{{ greedy.savedTourneesIds?.join(', ') || 'Non sauvegardé' }}</td>
+        </tr>
+      }
+
+      @if (!gridResult() && !greedyResult()) {
+        <tr>
+          <td colspan="6" class="empty-message">
+            Lancez une optimisation pour voir les résultats.
+          </td>
+        </tr>
+      }
+
+    </tbody>
+  </table>
+</div>

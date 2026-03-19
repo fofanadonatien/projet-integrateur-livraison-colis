@@ -5,11 +5,12 @@ import { LeafletModule } from '@bluehalo/ngx-leaflet';
 import { polyline, tileLayer, Layer, Map, rectangle } from 'leaflet';
 import { getCircleMarker } from './utils/marker';
 import { CommonModule } from '@angular/common';
+import {ComparaisonTable} from './components/comparaison-table/comparaison-table';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [PlanificationControlComponent, LeafletModule, CommonModule],
+  imports: [PlanificationControlComponent, LeafletModule, CommonModule, ComparaisonTable],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

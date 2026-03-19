@@ -14,7 +14,7 @@ import java.util.Set;
 @RequestMapping("/api/tournee")
 public interface TourneeEndpoints {
 
-    @Operation(description = "Sauvegarder une nouvelle tournée après optimisation")
+    @Operation(description = "Créer une nouvelle tournée après optimisation")
     @ApiResponse(responseCode = "201", description = "La tournée a bien été sauvegardée en base")
     @ApiResponse(responseCode = "400", description = "mauvaise requete")
     @PostMapping

@@ -10,7 +10,7 @@ export interface OptimizationResult {
             solving: number;
             routing: number;
         }>
-        
+
         cost: number;
         duration: number;
         priority: number;

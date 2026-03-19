@@ -7,7 +7,7 @@ import { LatLngTuple } from 'leaflet';
 import { CommandeResponse } from '../data/commande';
 
 export interface AlgoResult {
-  algoName: string; distanceKm: number; durationH: number; nbVehicules: number; nbPoints: number;
+  algoName: string; distanceKm: number; durationH: number; nbVehicules: number; nbPoints: number;savedTourneesIds?: number[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +20,28 @@ export class PlanificationService {
   public resultStandard = signal<AlgoResult | null>(null);
   public resultGreedy = signal<AlgoResult | null>(null);
   public uiMessage = signal<{text: string, type: 'error'|'info'|'success'} | null>(null);
+
+  private async sauvegarderTournee(algorithme: string, distanceKm: number, tempsHeure: number, livraisonIds: number[]): Promise<number | null> {
+    try {
+      const request = {
+        algorithme: algorithme,
+        heureDebut: "08:00:00", // Valeur par défaut pour l'exemple
+        heureFin: "17:00:00",   // Valeur par défaut pour l'exemple
+        distanceKm: distanceKm,
+        tempsHeure: tempsHeure,
+        statut: "EN_COURS", // Selon ton enum StatutJournee
+        journeeId: 1, // ID en dur pour le test, à adapter selon ton besoin
+        livraisonIds: livraisonIds
+      };
+
+      const res = await firstValueFrom(this._httpClient.post<any>('/api/tournee', request));
+      console.log(`Tournée ${algorithme} sauvegardée (ID: ${res.id})`);
+      return res.id;
+    } catch (e) {
+      console.error("Erreur lors de la sauvegarde de la tournée :", e);
+      return null;
+    }
+  }
 
   // ---------------------------------------------------------
   // 1. TÉLÉCHARGEMENT DEPUIS LA BDD ET SÉLECTION ALÉATOIRE
@@ -136,7 +158,7 @@ export class PlanificationService {
           const route = opt.routes[0];
 
 
-          totalDist += route.cost / 1000;
+          totalDist += route.cost / 100;
           totalTime += route.duration / 3600;
 
           routeCoords.push(...route.steps.map(s => s.location as [number, number]));
@@ -166,9 +188,20 @@ export class PlanificationService {
     }
 
     this.currentRoutes.set(allRoutes);
-    this.resultStandard.set({ algoName: "Grid Strict", distanceKm: totalDist, durationH: totalTime, nbVehicules: allRoutes.length, nbPoints: clients.length });
+
+    // Sauvegarde en base (exemple global, normalement c'est 1 tournée = 1 véhicule)
+    const savedId = await this.sauvegarderTournee("GRID", totalDist, totalTime, []);
+
+    this.resultStandard.set({
+      algoName: "Grid Strict",
+      distanceKm: totalDist,
+      durationH: totalTime,
+      nbVehicules: allRoutes.length,
+      nbPoints: clients.length,
+      savedTourneesIds: savedId ? [savedId] : []
+    });
     console.log(` BILAN GRID : ${allRoutes.length} routes créées | Dist: ${totalDist.toFixed(2)} km | Temps roulage: ${totalTime.toFixed(2)} h.`);
-    this.uiMessage.set({ text: "Grid Strict terminé !", type: 'success' });
+    this.uiMessage.set({ text: "Grid Strict terminé et sauvegardé !", type: 'success' });
   }
 
   // ---------------------------------------------------------
@@ -285,8 +318,17 @@ export class PlanificationService {
     }
 
     this.currentRoutes.set(allRoutes);
-    this.resultGreedy.set({ algoName: "Greedy Strict", distanceKm: totalDist, durationH: totalTime, nbVehicules: allRoutes.length, nbPoints: clients.length });
+    const savedId = await this.sauvegarderTournee("GREEDY", totalDist, totalTime, []);
+
+    this.resultGreedy.set({
+      algoName: "Greedy Strict",
+      distanceKm: totalDist,
+      durationH: totalTime,
+      nbVehicules: allRoutes.length,
+      nbPoints: clients.length,
+      savedTourneesIds: savedId ? [savedId] : []
+    });
     console.log(` BILAN GREEDY : ${allRoutes.length} routes créées | Dist: ${totalDist.toFixed(2)} km | Temps roulage: ${totalTime.toFixed(2)} h.`);
-    this.uiMessage.set({ text: "Greedy Strict terminé !", type: 'success' });
+    this.uiMessage.set({ text: "Greedy Strict terminé et sauvegardé !", type: 'success' });
   }
 }
