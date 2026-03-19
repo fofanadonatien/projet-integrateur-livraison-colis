@@ -5,6 +5,7 @@ import fr.uga.miage.l3.enums.EtatCommande;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Data
 public class Commande {
@@ -14,4 +15,6 @@ public class Commande {
     private Double montant;
     private EtatCommande etatCommande;
     private Client client;
+    private Long livraisonId; // On garde juste l'ID pour ne pas alourdir
+    private Set<Produit> produits;
 }

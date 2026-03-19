@@ -249,6 +249,25 @@ INSERT INTO adresse_entity (rue, ville, latitude, longitude) VALUES
 
 
 -- ==============================================================================
+-- 4. GÉNÉRATION DE 10 PRODUITS DE BASE
+-- ==============================================================================
+INSERT INTO produit_entity (nom, quantite, prix_unitaire) VALUES
+('Colis Standard', 100, 15.50),
+('Colis Express', 50, 25.00),
+('Colis Fragile', 30, 35.00),
+('Palette Bois', 20, 120.00),
+('Lettre Suivie', 200, 5.50),
+('Carton XL', 80, 45.00),
+('Carton S', 150, 10.00),
+('Emballage Isotherme', 40, 55.00),
+('Colis Volumineux', 25, 85.00),
+('Enveloppe Bulle', 300, 3.50);
+
+
+
+
+
+-- ==============================================================================
 -- 2. GÉNÉRATION DE 400 CLIENTS (Mapping 1:1 avec les adresses)
 -- ==============================================================================
 
@@ -282,3 +301,19 @@ SELECT
     CURRENT_TIMESTAMP,
     i
 FROM generate_series(1, 400) AS i;
+
+
+
+INSERT INTO commande_entity_produit_entities (commande_entity_id, produit_entities_id)
+SELECT
+    c.i,
+    floor(random() * 10 + 1)::int
+FROM generate_series(1, 400) AS c(i);
+
+-- On ajoute un 2ème produit à chaque commande pour faire réaliste
+INSERT INTO commande_entity_produit_entities (commande_entity_id, produit_entities_id)
+SELECT
+    c.i,
+    floor(random() * 10 + 1)::int
+FROM generate_series(1, 400) AS c(i)
+ON CONFLICT DO NOTHING;

@@ -1,6 +1,7 @@
 package fr.uga.miage.l3.request;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 public record CommandeCreationRequest(
         String reference,
@@ -8,7 +9,9 @@ public record CommandeCreationRequest(
 
         LocalDateTime dateCommande,
 
-        Long clientId
+        Long clientId,
+
+        Set<Long> produitIds
 
 
 ) {

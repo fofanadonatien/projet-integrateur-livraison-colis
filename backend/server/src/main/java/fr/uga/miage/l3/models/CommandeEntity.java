@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -28,6 +29,13 @@ public class CommandeEntity {
     @ManyToOne(cascade = CascadeType.ALL) // Si on crée une commande, on crée/sauve le client
     @JoinColumn(name = "client_id")
     private ClientEntity clientEntity;
+
+    @ManyToOne
+    private LivraisonEntity livraisonEntity;
+
+    @ManyToMany
+    private Set<ProduitEntity> produitEntities;
+
 
 
 
