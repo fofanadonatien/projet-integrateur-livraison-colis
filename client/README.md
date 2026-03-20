@@ -2,87 +2,71 @@
 Groupe 8 Projet : MOUSSA MOHAMED Kalid , DIALLO Mamadou, FOFANA Moussa Donatien, LUU Nguyen Phuoc Loc , THERON Maxence, WHANNOU Irving.
 
 
-#  Projet Intégrateur : Optimisation de Tournées (VRP)
+# VRP Optimizer - Planificateur de Tournées
 
-Ce projet est une application **Angular** de visualisation et d'optimisation de tournées de véhicules (VRP - *Vehicle Routing Problem*). Il permet de générer des scénarios de livraison et de comparer différentes stratégies algorithmiques pour minimiser les distances et temps de trajet.
+**Projet Intégrateur - L3 MIAGE (Groupe 8)**
 
-##  Objectifs
-
-* **Synthétiser des listes d'adresses** via l'API du gouvernement (Reverse Geocoding).
-* **Visualiser** des points et des itinéraires sur une carte interactive (**Leaflet**).
-* **Résoudre le problème VRP** pour un grand nombre de points (jusqu'à 400) en contournant les limitations des API gratuites.
-* **Comparer** l'efficacité de différents algorithmes de clustering.
+VRP Optimizer est une application web métier conçue pour résoudre le **Problème de Tournées de Véhicules (VRP - Vehicle Routing Problem)**. Elle permet aux planificateurs logistiques de charger des commandes depuis une base de données, de visualiser les points de livraison sur une carte interactive, et de générer des tournées optimisées pour une flotte de véhicules afin de minimiser les coûts (kilométrage) et les temps de trajet.
 
 ---
 
-##  Architecture & Technologies
+##  Fonctionnalités Principales
 
-* **Frontend :** Angular (Standalone Components), TypeScript.
-* **Cartographie :** Leaflet, OpenStreetMap.
-* **APIs Externes :**
-    * `api-adresse.data.gouv.fr` : Pour transformer les coordonnées (lat/lng) en adresses réelles.
-    * `openrouteservice.org` (ORS) : Pour le calcul de matrices de distances et l'optimisation des itinéraires.
-* **Validation :** Zod (pour valider les formats de données JSON/GeoJSON).
-
----
-
-##  Le Défi Technique : Limitations API
-
-Le problème principal réside dans les limitations du plan gratuit d'OpenRouteService :
-1.  **Limite de taille :** L'endpoint `/optimization` n'accepte que **50 jobs** maximum par requête. Impossible d'envoyer 400 points d'un coup.
-2.  **Rate Limiting (Erreur 429) :** Trop de requêtes simultanées bloquent l'accès.
-3.  **Complexité (Erreur 404) :** L'API `/directions` échoue parfois si un itinéraire contient trop de points de passage (> 40-50).
-
-###  Nos Solutions Implémentées
-
-Pour gérer 400 points avec ces contraintes, nous avons mis en place une architecture par **Clustering** et **Temporisation** :
-
-1.  **Découpage (Clustering) :** Nous divisons le problème global en sous-problèmes de **35 points maximum**.
-2.  **Dépôt Fixe :** Un dépôt unique (Gare de Grenoble) est ajouté à chaque cluster pour assurer la cohérence des tournées.
-3.  **Pauses de Sécurité :**
-    * `sleep(500ms)` entre les calculs d'itinéraires.
-    * `sleep(5000ms)` entre les optimisations de clusters pour éviter le bannissement temporaire (Erreur 429).
-4.  **Fallback :** Si le tracé de la route échoue (API Directions), le système trace une ligne droite (vol d'oiseau) pour ne pas briser l'affichage.
+* ** Cartographie Interactive :** Visualisation des points de livraison et tracé précis des itinéraires via Leaflet.
+* ** Algorithmes d'Optimisation Multiples :** Choix entre des stratégies de sectorisation stricte (Grid) ou d'optimisation kilométrique pure (Greedy).
+* ** Synchronisation Base de Données :** Importation automatique des adresses uniques depuis les commandes validées et sauvegarde des tournées calculées.
+* ** Outil d'Aide à la Décision :** Panneau comparatif des algorithmes (Temps, Distance, Nombre de véhicules) pour choisir le meilleur compromis métier.
+* ** Routage Résilient :** Gestion des points inaccessibles grâce à un système de repli automatique (Fallback point par point) garantissant le tracé de la tournée même en cas d'erreur de l'API cartographique.
 
 ---
 
-##  Stratégies d'Optimisation Comparées
+## 🛠 Stack Technique & Architecture
 
-L'application permet de comparer deux approches distinctes :
+Le projet est divisé en deux parties communicantes via une API REST (JSON).
 
-### 1. Grid-Based Clustering (Bouton Bleu)
-* **Principe :** Divise géographiquement la carte en une grille (ex: 4x4 cases).
-* **Fonctionnement :** Les points situés dans la même case géographique sont regroupés ensemble.
-* **Avantage :** Rapide et géométriquement cohérent.
-* **Inconvénient :** Peut créer des déséquilibres si une case contient 2 points et une autre 50.
+### Frontend (Interface Client)
+* **Framework :** Angular (Standalone Components, Signals).
+* **Cartographie :** Leaflet (Rendu de la carte) & OpenRouteService (API distante).
+* **Architecture :** Service-Oriented (logique algorithmique centralisée dans `PlanificationService`).
 
-### 2. Greedy Strategy (Glouton Spatial) (Bouton Violet)
-* **Principe :** Approche de type "Plus proche voisin" (Nearest Neighbor).
-* **Fonctionnement :**
-    1.  Prend un point de départ non assigné.
-    2.  Trouve les **35 points les plus proches** de ce point.
-    3.  Forme un cluster et l'envoie à l'optimisation.
-    4.  Répète l'opération tant qu'il reste des points.
-* **Avantage :** Crée des grappes très denses et compactes, souvent plus performantes pour réduire la distance totale.
+### Backend (Serveur & Logique Métier)
+* **Framework :** Spring Boot (Java).
+* **Base de données :** PostgreSQL (Production) / H2 (Tests d'intégration).
+* **Architecture :** Clean Architecture / Domain-Driven Design (DDD). Séparation stricte entre les Entités (Base de données) et les Domain Models (Règles métier).
+* **Qualité :** Couverture par des tests d'intégration (IT) de bout en bout utilisant `WebTestClient`.
 
 ---
 
-##  Fonctionnalités de l'Interface
+##  Algorithmes et Intelligence Artificielle
 
-1.  **Barre Latérale (Sidebar) :**
-    * **Génération :** Création de 50 à 400 points aléatoires autour de Grenoble.
-    * **Paramètres :** Choix du nombre de véhicules et du temps max par tournée.
-    * **Comparateur :** Affiche les scores (Distance Totale, Temps Total, Nombre de tournées) des deux algorithmes côte à côte.
-2.  **Carte Unique :**
-    * Affiche les points (Bleu = Clients, Noir = Dépôt).
-    * Trace les itinéraires de la dernière stratégie exécutée.
-3.  **Feedback Utilisateur :**
-    * Logs détaillés dans la console (étapes de clustering, pauses API).
-    * Messages "Toast" sur l'interface pour indiquer la progression ou les erreurs (429/404).
+L'application n'utilise pas de simples calculs d'itinéraires point A vers point B, mais implémente des logiques algorithmiques avancées de type **Cluster-First, Route-Second** pour contourner les limites de calcul.
 
+### 1. La Base : L'algorithme de balayage (Sweep)
+Avant le calcul d'itinéraire, les deux stratégies utilisent un tri angulaire (`Math.atan2`) autour de l'entrepôt central. Cela permet de diviser la flotte de camions en "secteurs" géographiques équitables, évitant que les livreurs ne se croisent.
 
+### 2. Stratégie "Grid Strict" (Sectorisation optimisée)
+* **Principe :** Le secteur du camion est découpé en paquets et envoyé au solveur mathématique (TSP) d'OpenRouteService.
+* **Cas d'usage :** Idéal pour garantir le confort des chauffeurs en créant des "bulles" de livraison propres et sectorisées. Minimise le temps global.
 
-##  Notes importantes sur l'exécution
+### 3. Stratégie "Greedy Strict" (Glouton sur Matrice)
+* **Principe :** L'application télécharge une Matrice de Distances croisées entre tous les points. L'algorithme (codé en TypeScript) parcourt la matrice de manière gloutonne en cherchant toujours le point le plus proche à l'instant T.
+* **Cas d'usage :** Idéal pour minimiser drastiquement le kilométrage total (coût de carburant), quitte à créer des routes qui s'entrecroisent.
 
-* **Patience requise :** Pour 400 points avec la stratégie Greedy, le calcul peut prendre **plus d'une minute**. C'est normal : nous imposons des pauses de 5 secondes entre les clusters pour respecter les quotas de l'API gratuite.
-* **Clé API :** Le projet utilise une clé OpenRouteService. En cas d'erreurs 403 persistantes, vérifiez la validité de la clé dans `src/app/services/carto.ts`.
+### ⚙ Contournement des limites d'API (Rate Limiting)
+Pour utiliser les API gratuites d'OpenRouteService sur des centaines de points, l'application intègre un système de **Chunking** (découpage en sous-paquets de 35-40 points) et de **Throttling** (pauses asynchrones forcées `setTimeout`) pour assurer la stabilité du calcul sans surcharger les serveurs externes.
+
+---
+
+##  Installation et Lancement
+
+### Prérequis
+* Node.js (v18+) et Angular CLI
+* Java 17+ et Maven
+* Une clé API valide [OpenRouteService](https://openrouteservice.org/)
+
+### Lancement du Backend (Spring Boot)
+1. Naviguer dans le dossier backend.
+2. Configurer la base de données dans `application.properties`.
+3. Lancer le serveur :
+   ```bash
+   mvn spring-boot:run
