@@ -20,7 +20,7 @@ public class TourneeComponent {
     private final TourneeMapper tourneeMapper;
     private final JourneeRepository journeeRepository;
 
-    // CHANGÉ : On retourne Tournee au lieu de TourneeEntity
+
     public Tournee createTournee(TourneeCreationRequest request) {
         TourneeEntity entityToSave = tourneeMapper.toEntity(request);
 
@@ -30,12 +30,12 @@ public class TourneeComponent {
             entityToSave.setJourneeEntity(journee);
         }
 
-        // CHANGÉ : On sauvegarde l'Entity, mais on la traduit en objet du domaine avant de la renvoyer
+
         TourneeEntity savedEntity = tourneeRepository.save(entityToSave);
         return tourneeMapper.toTournee(savedEntity);
     }
 
-    // CHANGÉ : On retourne un Set<Tournee> au lieu de Set<TourneeEntity>
+
     public Set<Tournee> getAllTournee(Long idJournee){
         // 1. On vérifie d'abord si la journée existe !
         if (!journeeRepository.existsById(idJournee)) {

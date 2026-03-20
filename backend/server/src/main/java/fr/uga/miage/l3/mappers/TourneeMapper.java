@@ -13,18 +13,14 @@ import java.util.Set;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface TourneeMapper {
 
-    // =========================================================================
-    // 1. REQUEST -> ENTITY (Pour la création)
-    // =========================================================================
+
     @Mapping(target = "id", ignore = true)
-    // On ignore les livraisons ici car la requête envoie des IDs, mais l'entité attend des objets
     @Mapping(target = "livraisonEntities", ignore = true)
     TourneeEntity toEntity(TourneeCreationRequest request);
 
 
-    // =========================================================================
-    // 2. ENTITY -> DOMAINE (Sortie du composant)
-    // =========================================================================
+
+
     @Mapping(target = "journeeId", source = "journeeEntity.id")
     // On doit ignorer ces listes d'IDs car nous n'avons plus les méthodes pour les traduire
     @Mapping(target = "livraisonIds", ignore = true)

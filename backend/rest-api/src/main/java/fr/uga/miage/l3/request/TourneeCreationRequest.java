@@ -7,8 +7,7 @@ import java.util.Set;
 
 public record TourneeCreationRequest(
         String algorithme,
-        Time heureDebut,
-        Time heureFin,
+
         Double distanceKm,
         Double tempsHeure,
         StatutJournee statut,

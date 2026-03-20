@@ -18,8 +18,6 @@ public class TourneeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String algorithme;
-    private Time heureDebut;
-    private Time heureFin;
     private Double distanceKm;
     private Double tempsHeure;
     @Enumerated(EnumType.STRING)

@@ -12,8 +12,6 @@ public class Tournee {
     // Informations basiques
     private Long id;
     private String algorithme;
-    private Time heureDebut;
-    private Time heureFin;
     private Double distanceKm;
     private Double tempsHeure;
     private StatutJournee statut;

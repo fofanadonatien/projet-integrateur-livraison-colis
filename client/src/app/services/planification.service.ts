@@ -25,8 +25,6 @@ export class PlanificationService {
     try {
       const request = {
         algorithme: algorithme,
-        heureDebut: "08:00:00",
-        heureFin: "17:00:00",
         distanceKm: distanceKm,
         tempsHeure: tempsHeure,
         statut: "EN_COURS",
@@ -174,14 +172,25 @@ export class PlanificationService {
       console.log(`    Dessin de la route GPS pour le véhicule ${v + 1}...`);
       let routeDessinee: LatLngTuple[] = [];
       for (let i = 0; i < routeCoords.length - 1; i += 40) {
-          const segment = routeCoords.slice(i, i + 41);
-          try {
-             await new Promise(r => setTimeout(r, 500));
-             routeDessinee.push(...await this.carto.getDirections(segment));
-          } catch {
-             console.warn(`    Tracé GPS introuvable pour une portion (lignes droites utilisées).`);
-             routeDessinee.push(...segment.map(c => [c[1], c[0]] as LatLngTuple));
+        const segment = routeCoords.slice(i, i + 41);
+        try {
+          await new Promise(r => setTimeout(r, 500));
+          routeDessinee.push(...await this.carto.getDirections(segment));
+        } catch {
+          console.warn(`    Tracé GPS introuvable pour la portion globale. Résolution point par point en cours...`);
+          // SOLUTION IMPLÉMENTÉE ICI : Résolution par paire
+          for (let j = 0; j < segment.length - 1; j++) {
+            const pair = [segment[j], segment[j+1]];
+            try {
+              await new Promise(r => setTimeout(r, 800)); // Délai de 800ms pour éviter le blocage de l'API
+              routeDessinee.push(...await this.carto.getDirections(pair));
+            } catch {
+              console.warn(`      Tracé impossible entre le point ${j} et ${j+1}. Ligne droite utilisée uniquement ici.`);
+              routeDessinee.push([pair[0][1], pair[0][0]] as LatLngTuple); // Point A
+              routeDessinee.push([pair[1][1], pair[1][0]] as LatLngTuple); // Point B en ligne droite
+            }
           }
+        }
       }
       allRoutes.push(routeDessinee);
       console.log(` Véhicule ${v + 1} terminé.`);
@@ -189,7 +198,7 @@ export class PlanificationService {
 
     this.currentRoutes.set(allRoutes);
 
-    // Sauvegarde en base (exemple global, normalement c'est 1 tournée = 1 véhicule)
+    // Sauvegarde en base
     const savedId = await this.sauvegarderTournee("GRID", totalDist, totalTime, []);
 
     this.resultStandard.set({
@@ -304,14 +313,25 @@ export class PlanificationService {
       console.log(`    Dessin de la route GPS pour le véhicule ${v + 1}...`);
       let routeDessinee: LatLngTuple[] = [];
       for(let i = 0; i < routeCoords.length - 1; i += 40) {
-          const segment = routeCoords.slice(i, i + 41);
-          try {
-             await new Promise(r => setTimeout(r, 500));
-             routeDessinee.push(...await this.carto.getDirections(segment));
-          } catch {
-             console.warn(`    Tracé GPS introuvable pour une portion (lignes droites utilisées).`);
-             routeDessinee.push(...segment.map(c => [c[1], c[0]] as LatLngTuple));
+        const segment = routeCoords.slice(i, i + 41);
+        try {
+          await new Promise(r => setTimeout(r, 500));
+          routeDessinee.push(...await this.carto.getDirections(segment));
+        } catch {
+          console.warn(`    Tracé GPS introuvable pour la portion globale. Résolution point par point en cours...`);
+          // SOLUTION IMPLÉMENTÉE ICI AUSSI : Résolution par paire
+          for (let j = 0; j < segment.length - 1; j++) {
+            const pair = [segment[j], segment[j+1]];
+            try {
+              await new Promise(r => setTimeout(r, 800)); // Délai de 800ms pour éviter le blocage API
+              routeDessinee.push(...await this.carto.getDirections(pair));
+            } catch {
+              console.warn(`      Tracé impossible entre le point ${j} et ${j+1}. Ligne droite utilisée uniquement ici.`);
+              routeDessinee.push([pair[0][1], pair[0][0]] as LatLngTuple); // Point A
+              routeDessinee.push([pair[1][1], pair[1][0]] as LatLngTuple); // Point B en ligne droite
+            }
           }
+        }
       }
       allRoutes.push(routeDessinee);
       console.log(` Véhicule ${v + 1} terminé.`);

@@ -75,14 +75,13 @@ class AdresseControllerTestIT {
     @Test
     void cannotCreateAdresseWithBadRequest() {
         // Given : On crée une requête vide ou invalide pour forcer l'erreur
-        // (Ici on omet tout simplement le bodyValue dans le When)
+
 
         // When
         webTestClient
                 .post()
                 .uri("/api/adresses")
                 .contentType(MediaType.APPLICATION_JSON)
-                // Pas de .bodyValue(request) pour simuler une requête malformée
                 .exchange()
                 // Then
                 .expectStatus()
