@@ -3,14 +3,13 @@ package fr.uga.miage.l3.models;
 
 import fr.uga.miage.l3.enums.EtatCommande;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.Set;
 
+
+@Builder
 @Entity
 @Getter
 @Setter
@@ -26,7 +25,7 @@ public class CommandeEntity {
     @Enumerated(EnumType.STRING)
     private EtatCommande etatCommande;
 
-    @ManyToOne(cascade = CascadeType.ALL) // Si on crée une commande, on crée/sauve le client
+    @ManyToOne // Si on crée une commande, on crée/sauve le client
     @JoinColumn(name = "client_id")
     private ClientEntity clientEntity;
 
