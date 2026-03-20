@@ -1,0 +1,30 @@
+<div class="layout-container">
+
+  <app-planification-control
+     [resultStandard]="planif.resultStandard()"
+     [resultGreedy]="planif.resultGreedy()"
+     (generateEvent)="handleGenerate($event)"
+     (runGrid)="handleGrid($event)"
+     (runGreedy)="handleGreedy($event)">
+  </app-planification-control>
+
+  <main class="main-content">
+    @if (planif.uiMessage(); as msg) {
+       <div class="toast-message" [class]="msg.type">{{ msg.text }}</div>
+    }
+
+    <div class="map-full"
+         leaflet
+         [leafletOptions]="options"
+         [leafletLayers]="layers()"
+         (leafletMapReady)="onMapReady($event)">
+    </div>
+
+    <app-comparaison-table
+      [gridResult]="planif.resultStandard()"
+      [greedyResult]="planif.resultGreedy()">
+    </app-comparaison-table>
+
+  </main>
+
+</div>

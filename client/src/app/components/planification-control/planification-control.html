@@ -1,0 +1,50 @@
+<div class="planification-control">
+  <div class="panel-header"><h2>VRP Optimizer</h2></div>
+
+  <div class="panel">
+    <h3>Données</h3>
+    <div class="form-group">
+      <div class="input-row">
+        <label>Points</label>
+        <input type="number" [(ngModel)]="nbPoints" min="2" max="100">
+      </div>
+      <button class="btn btn-dark" (click)="onGenerate()">CHARGER BDD</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Flotte</h3>
+    <div class="form-group">
+      <div class="input-row">
+        <label>Véhicules</label>
+        <input type="number" [(ngModel)]="nbVehicles" min="1" max="10">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Algorithmes</h3>
+    <div class="actions-list">
+      <button class="btn btn-blue" (click)="onRunGrid()">Grid Strategy</button>
+      <button class="btn btn-purple" (click)="onRunGreedy()">Greedy Matrix</button>
+    </div>
+  </div>
+
+  <div class="results-container">
+    @if (resultStandard(); as res) {
+      <div class="results-panel blue-theme">
+        <h3>{{ res.algoName }}</h3>
+        <p>Dist: {{ res.distanceKm | number:'1.0-2' }} km ({{ res.nbVehicules }} routes)</p>
+        <p>Temps: {{ res.durationH | number:'1.0-2' }} h</p>
+      </div>
+    }
+
+    @if (resultGreedy(); as resG) {
+      <div class="results-panel purple-theme">
+        <h3>{{ resG.algoName }}</h3>
+        <p>Dist: {{ resG.distanceKm | number:'1.0-2' }} km ({{ resG.nbVehicules }} routes)</p>
+        <p>Temps: {{ resG.durationH | number:'1.0-2' }} h</p>
+      </div>
+    }
+  </div>
+</div>

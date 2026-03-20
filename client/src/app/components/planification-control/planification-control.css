@@ -1,0 +1,17 @@
+.planification-control {
+  width: 350px; background: white; height: 100%; display: flex; flex-direction: column;
+  border-right: 1px solid #ddd; box-shadow: 2px 0 5px rgba(0,0,0,0.05); overflow-y: auto;
+  
+  .panel-header { background: #343a40; color: white; padding: 15px; text-align: center; }
+  .panel { padding: 15px; border-bottom: 1px solid #eee; h3 { font-size: 0.85rem; text-transform: uppercase; color: #888; margin-bottom: 10px; } }
+}
+.form-group { display: flex; flex-direction: column; gap: 10px; }
+.input-row { display: flex; justify-content: space-between; align-items: center; input { width: 80px; text-align: right; } }
+.btn { width: 100%; padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 8px;}
+.btn-dark { background: #343a40; color: white; }
+.btn-blue { background: #007bff; color: white; }
+.btn-purple { background: #6f42c1; color: white; }
+.results-container { padding: 10px; background: #f8f9fa; flex: 1; }
+.results-panel { background: white; padding: 10px; border-radius: 6px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.blue-theme { border-left: 5px solid #007bff; h3 { color: #007bff; } }
+.purple-theme { border-left: 5px solid #6f42c1; h3 { color: #6f42c1; } }

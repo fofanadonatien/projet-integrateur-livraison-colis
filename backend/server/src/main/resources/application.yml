@@ -6,3 +6,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto:  ${DB_JPA_DDL_AUTO:create-drop}
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
